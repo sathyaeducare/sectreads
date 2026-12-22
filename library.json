@@ -1,0 +1,50 @@
+{
+  "about": "List of SECT Reads publications. Updated by the publish page.",
+  "books": [
+    {
+      "name": "november-2026",
+      "title": "Sathyam – November 2026",
+      "collection": "Monthly Magazine",
+      "url": "https://flipbooks.sathyaeducare.com/tettel-magazine-2026/digital-november-month-magazine.html",
+      "share": "https://links.sathyaeducare.com/nov26",
+      "cover": "https://sectreads.sathyaeducare.com/assets/legacy/november-2026.jpg",
+      "date": "2026-12-21"
+    },
+    {
+      "name": "october-2026",
+      "title": "SECT–TETTELL – October 2026",
+      "collection": "Monthly Magazine",
+      "url": "https://flipbooks.sathyaeducare.com/tettel-magazine-2026/sect-tettell-october2026-edition.html",
+      "share": "https://links.sathyaeducare.com/Oct26",
+      "cover": "https://sectreads.sathyaeducare.com/assets/legacy/october-2026.jpg",
+      "date": "2026-11-30"
+    },
+    {
+      "name": "tara-and-the-magic-keys",
+      "title": "Tara and the Magic Keys",
+      "collection": "Story Books",
+      "url": "https://flipbooks.sathyaeducare.com/story-books/tara-and-the-magic-keys-ukg.html",
+      "share": "https://links.sathyaeducare.com/Tara-And-The-Magic-Keys",
+      "cover": "https://sectreads.sathyaeducare.com/assets/legacy/tara-and-the-magic-keys.jpg",
+      "date": "2026-11-25"
+    },
+    {
+      "name": "september-2026",
+      "title": "SECT–TETTELL – September 2026",
+      "collection": "Monthly Magazine",
+      "url": "https://flipbooks.sathyaeducare.com/tettel-magazine-2026/september-2026.html",
+      "share": "https://links.sathyaeducare.com/september-2026",
+      "cover": "https://flipbooks.sathyaeducare.com/tettel-magazine-2026/september26-cover.jpg",
+      "date": "2026-10-26"
+    },
+    {
+      "name": "august-2026",
+      "title": "SECT–TETTELL – August 2026",
+      "collection": "Monthly Magazine",
+      "url": "https://flipbooks.sathyaeducare.com/tettel-magazine-2026/august-2026.html",
+      "share": "https://links.sathyaeducare.com/August-2026",
+      "cover": "https://flipbooks.sathyaeducare.com/tettel-magazine-2026/august-2026-cover.jpg",
+      "date": "2026-09-24"
+    }
+  ]
+}

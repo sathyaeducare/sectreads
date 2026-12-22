@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SECT Reads – Sathya Educare Competency Trust</title>
+<meta name="description" content="Magazines, story books and other publications from Sathya Educare Competency Trust.">
+<meta property="og:title" content="SECT Reads">
+<meta property="og:description" content="Magazines, story books and other publications from Sathya Educare Competency Trust.">
+<meta property="og:image" content="https://sectreads.sathyaeducare.com/assets/logo.png">
+<meta property="og:url" content="https://sectreads.sathyaeducare.com/">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/reads.css">
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="brand" href="./"><img src="assets/logo.png" alt=""><span><b>SECT Reads</b><small>Sathya Educare Competency Trust</small></span></a>
+</div></header>
+<main>
+  <div class="head">
+    <div><h1>Read our publications</h1><p class="sub">Magazines, story books and more from Sathya Educare Competency Trust. Tap a cover to start reading.</p></div>
+    <div class="filters" id="filters" role="group" aria-label="Show"></div>
+  </div>
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <div class="empty" id="empty" hidden>Publications will appear here soon.</div>
+</main>
+<footer class="foot"><div><span>© Sathya Educare Competency Trust</span><a href="https://www.sathyaeducare.com/">sathyaeducare.com</a></div></footer>
+<script>
+(function(){
+  var grid=document.getElementById('grid'),fl=document.getElementById('filters'),books=[],filter='all';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function when(d){try{return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'});}catch(e){return '';}}
+  function render(){
+    var cols=[];books.forEach(function(b){if(cols.indexOf(b.collection)<0)cols.push(b.collection);});
+    fl.innerHTML='';
+    if(cols.length>1)['all'].concat(cols).forEach(function(c){var x=document.createElement('button');x.type='button';x.className='chip';x.textContent=c==='all'?'All':c;x.setAttribute('aria-pressed',String(filter===c));x.onclick=function(){filter=c;render();};fl.appendChild(x);});
+    var list=books.filter(function(b){return filter==='all'||b.collection===filter;});
+    grid.innerHTML=list.map(function(b){
+      return '<a class="card" href="'+esc(b.url)+'"><span class="cv"><img loading="lazy" alt="" src="'+esc(b.cover)+'" onerror="this.remove()"></span>'+
+        '<span class="bd"><span class="t">'+esc(b.title)+'</span><span class="m">'+esc(b.collection)+'</span></span></a>';
+    }).join('');
+    document.getElementById('empty').hidden=list.length>0;
+  }
+  fetch('library.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{books:[]};})
+    .then(function(j){books=(j.books||[]).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});render();})
+    .catch(function(){render();});
+})();
+</script>
+</body>
+</html>
