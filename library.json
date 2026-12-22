@@ -2,6 +2,17 @@
   "about": "List of SECT Reads publications. Updated by the publish page.",
   "books": [
     {
+      "name": "ritam-sathyam-digital",
+      "title": "Ritam - Sathyam Digital",
+      "collection": "Monthly Magazine",
+      "description": "A publication of Sathya Educare Competency Trust. Tap to turn the pages.",
+      "url": "https://sectreads.sathyaeducare.com/ritam-sathyam-digital/",
+      "cover": "https://sectreads.sathyaeducare.com/ritam-sathyam-digital/email.jpg",
+      "pages": 27,
+      "date": "2026-12-22",
+      "by": "sathyavenkatesh@sathyaeducare.com"
+    },
+    {
       "name": "november-2026",
       "title": "Sathyam – November 2026",
       "collection": "Monthly Magazine",
