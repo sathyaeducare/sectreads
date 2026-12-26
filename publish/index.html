@@ -499,6 +499,7 @@ body{height:auto}
 #g-btn{display:flex;justify-content:center;margin-top:22px;min-height:44px}
 .card .ac{display:flex;gap:6px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
 .card .ac .btn{flex:1}
+.card .vw{font-size:13px;font-weight:600;color:var(--ink)}
 .card .lk{font:12px ui-monospace,Consolas,monospace;color:var(--brand);word-break:break-all}
 .card .cv{cursor:pointer}
 .fld{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:500}
@@ -708,7 +709,7 @@ body{height:auto}
   }
 
   // ---------- library ----------
-  var LIB=[],filter='all';
+  var LIB=[],filter='all',VIEWS=null;
   async function loadLibrary(){
     try{var r=await fetch('../library.json?v='+Date.now(),{cache:'no-store'});var j=r.ok?await r.json():{books:[]};
       var mine=(LIB||[]).filter(function(b){return b._local;});var urls=(j.books||[]).map(function(b){return b.url;});
@@ -727,13 +728,14 @@ body{height:auto}
       var c=document.createElement('article');c.className='card';var l=linkOf(b);
       c.innerHTML='<a class="cv" href="'+esc(b.url)+'" target="_blank" rel="noopener" aria-label="Open '+esc(b.title)+'"><img loading="lazy" alt="" src="'+esc(b.cover)+'" onerror="this.remove()"></a>'+
         '<div class="bd"><div class="t">'+esc(b.title)+'</div><div class="m">'+esc(b.collection)+' · '+esc(fmtDate(b.date))+(b.by?' · '+esc(b.by.split('@')[0]):'')+'</div>'+
+        '<div class="vw">'+(VIEWS?((VIEWS[b.name]||0).toLocaleString('en-IN')+((VIEWS[b.name]||0)===1?' view':' views')):'&nbsp;')+'</div>'+
         '<div class="lk">'+esc(l.replace(/^https?:\/\//,'').replace(/\/$/,''))+'</div>'+
         '<div class="ac"><button class="btn solid sm" type="button">Copy link</button><button class="btn ghost sm" type="button">Copy for email</button></div></div>';
       var bt=c.querySelectorAll('button');bt[0].onclick=function(){copyLink(l);};bt[1].onclick=function(){copyMail(b);};
       g.appendChild(c);
     });
   }
-  async function openDash(){show('#v-dash');$('#d-count').textContent='Loading…';await loadLibrary();renderDash();}
+  async function openDash(){show('#v-dash');$('#d-count').textContent='Loading…';await loadLibrary();renderDash();api('stats').then(function(r){VIEWS=r.views||{};renderDash();}).catch(function(){});}
   $('#go-home').addEventListener('click',function(e){e.preventDefault();if(ID)openDash();});
   $('#dn-home').addEventListener('click',openDash);
 
@@ -877,7 +879,16 @@ body{height:auto}
       '<style>'+css+'</style></head><body>'+
       '<a class="sr-home" href="/" title="More from SECT Reads"><img src="/assets/logo.png" alt="">SECT Reads</a><div id="fb"></div>'+
       '<script>'+js+'<\/script><script>var D='+data+';FlipBook(document.getElementById("fb"),{count:D.pages.length,aspect:D.aspect,pages:D.pages,title:D.title});<\/script>'+
+      viewCounter(f.name)+
       '</body></html>';
+  }
+
+  // one "view" per reader per day, sent to the SECT Reads service; only the book's name is sent
+  function viewCounter(name){
+    var u=JSON.stringify(CFG.serviceUrl+'?view='+encodeURIComponent(name)),n=JSON.stringify(name);
+    return '<script>(function(){var k="sr-view-"+'+n+'+"-"+new Date().toISOString().slice(0,10);'+
+      'try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1");}catch(e){}'+
+      'try{fetch('+u+',{mode:"no-cors",keepalive:true}).catch(function(){});}catch(e){}})();<\/script>';
   }
 
   // ---------- publishing ----------
