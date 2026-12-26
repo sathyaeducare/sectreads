@@ -499,6 +499,16 @@ body{height:auto}
 #g-btn{display:flex;justify-content:center;margin-top:22px;min-height:44px}
 .card .ac{display:flex;gap:6px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
 .card .ac .btn{flex:1}
+.btn.danger{color:#b3402f;border-color:#efc8c0;background:transparent}
+.btn.danger:hover{background:#fbe9e6}
+.card .ac .btn.danger{flex:0 0 100%}
+#rm-dlg{border:1px solid var(--line);border-radius:14px;padding:0;width:min(460px,calc(100% - 32px));color:var(--ink);background:var(--surface);box-shadow:0 30px 60px -20px var(--shadow)}
+#rm-dlg::backdrop{background:rgba(10,16,30,.45)}
+#rm-dlg .in{padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+#rm-dlg h2{font:600 1.15rem/1.3 var(--serif);margin:0}
+#rm-dlg p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+#rm-dlg .row{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+#rm-dlg .btn.go{background:#b3402f;color:#fff}
 .card .vw{font-size:13px;font-weight:600;color:var(--ink)}
 .card .lk{font:12px ui-monospace,Consolas,monospace;color:var(--brand);word-break:break-all}
 .card .cv{cursor:pointer}
@@ -649,6 +659,12 @@ body{height:auto}
     </div>
   </div>
 </main>
+<dialog id="rm-dlg" aria-labelledby="rm-h"><div class="in">
+  <h2 id="rm-h"></h2>
+  <p id="rm-p"></p>
+  <div class="msg" id="rm-err" hidden></div>
+  <div class="row"><button class="btn ghost" type="button" id="rm-no">Cancel</button><button class="btn go" type="button" id="rm-yes">Remove</button></div>
+</div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -693,6 +709,7 @@ body{height:auto}
   function afterSignin(){
     $('#who-name').textContent=USER.name;var pic=$('#who-pic');if(USER.picture){pic.src=USER.picture;pic.hidden=false;}else pic.hidden=true;
     openDash();
+    api('whoami').then(function(r){ADMIN=!!r.admin;if(!$('#v-dash').hidden)renderDash();}).catch(function(){});
   }
   $('#btn-out').addEventListener('click',function(){try{google.accounts.id.disableAutoSelect();}catch(e){}needSignin('');});
 
@@ -709,11 +726,11 @@ body{height:auto}
   }
 
   // ---------- library ----------
-  var LIB=[],filter='all',VIEWS=null;
+  var LIB=[],filter='all',VIEWS=null,ADMIN=false,REMOVED=[];
   async function loadLibrary(){
     try{var r=await fetch('../library.json?v='+Date.now(),{cache:'no-store'});var j=r.ok?await r.json():{books:[]};
       var mine=(LIB||[]).filter(function(b){return b._local;});var urls=(j.books||[]).map(function(b){return b.url;});
-      LIB=mine.filter(function(b){return urls.indexOf(b.url)<0;}).concat(j.books||[]);}
+      LIB=mine.filter(function(b){return urls.indexOf(b.url)<0;}).concat(j.books||[]).filter(function(b){return REMOVED.indexOf(b.name)<0;});}
     catch(e){}
   }
   function renderDash(){
@@ -730,14 +747,37 @@ body{height:auto}
         '<div class="bd"><div class="t">'+esc(b.title)+'</div><div class="m">'+esc(b.collection)+' · '+esc(fmtDate(b.date))+(b.by?' · '+esc(b.by.split('@')[0]):'')+'</div>'+
         '<div class="vw">'+(VIEWS?((VIEWS[b.name]||0).toLocaleString('en-IN')+((VIEWS[b.name]||0)===1?' view':' views')):'&nbsp;')+'</div>'+
         '<div class="lk">'+esc(l.replace(/^https?:\/\//,'').replace(/\/$/,''))+'</div>'+
-        '<div class="ac"><button class="btn solid sm" type="button">Copy link</button><button class="btn ghost sm" type="button">Copy for email</button></div></div>';
+        '<div class="ac"><button class="btn solid sm" type="button">Copy link</button><button class="btn ghost sm" type="button">Copy for email</button>'+
+        (ADMIN?'<button class="btn danger sm" type="button">Remove</button>':'')+'</div></div>';
       var bt=c.querySelectorAll('button');bt[0].onclick=function(){copyLink(l);};bt[1].onclick=function(){copyMail(b);};
+      if(ADMIN&&bt[2])bt[2].onclick=function(){askRemove(b);};
       g.appendChild(c);
     });
   }
   async function openDash(){show('#v-dash');$('#d-count').textContent='Loading…';await loadLibrary();renderDash();api('stats').then(function(r){VIEWS=r.views||{};renderDash();}).catch(function(){});}
   $('#go-home').addEventListener('click',function(e){e.preventDefault();if(ID)openDash();});
   $('#dn-home').addEventListener('click',openDash);
+
+  // ---------- removing a book (administrators only) ----------
+  var rmBook=null,rmDlg=$('#rm-dlg');
+  function askRemove(b){
+    rmBook=b;var own=b.url.indexOf(SITE)===0;
+    $('#rm-h').textContent='Remove “'+b.title+'”?';
+    $('#rm-p').textContent=own
+      ?'It will be taken off the bookshelf and its link will stop working. Its view counts stay in the sheet. GitHub keeps a copy in its history, so it can be brought back if needed.'
+      :'It will be taken off the bookshelf. This is an older book on the flipbooks site: its file there and any links already shared keep working.';
+    $('#rm-err').hidden=true;$('#rm-yes').disabled=false;$('#rm-yes').textContent='Remove';
+    rmDlg.showModal();
+  }
+  $('#rm-no').addEventListener('click',function(){rmDlg.close();});
+  $('#rm-yes').addEventListener('click',async function(){
+    if(!rmBook)return;var b=rmBook,btn=$('#rm-yes');btn.disabled=true;btn.textContent='Removing…';
+    try{
+      await api('remove',{name:b.name});
+      REMOVED.push(b.name);LIB=LIB.filter(function(x){return x.name!==b.name;});rmDlg.close();renderDash();
+      toast('“'+b.title+'” removed. The bookshelf updates in a minute or two.');
+    }catch(e){var m=$('#rm-err');m.textContent=e.message;m.hidden=false;btn.disabled=false;btn.textContent='Remove';}
+  });
 
   // ---------- copying ----------
   async function copyLink(u){
